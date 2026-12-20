@@ -1,0 +1,23 @@
+# Fails when the live API has something this client does not know yet.
+name: API changes
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -e . pytest
+      - run: python scripts/generate.py --fetch
+      - run: pytest
+      - run: git diff --exit-code -- src

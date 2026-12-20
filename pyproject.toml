@@ -1,0 +1,57 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "filmstills"
+dynamic = ["version"]
+description = "Official Python client for the filmstills API: search real film stills by description, image or line of dialogue."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "filmstills", email = "dev@filmstills.io" }]
+keywords = ["film", "stills", "cinematography", "reference", "movie", "shots", "image search", "api client"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Graphics",
+  "Topic :: Multimedia :: Video",
+  "Typing :: Typed",
+]
+dependencies = ["httpx>=0.27,<1", "typing-extensions>=4.7"]
+
+[project.urls]
+Homepage = "https://filmstills.io/api"
+Documentation = "https://filmstills.io/docs/api"
+Repository = "https://github.com/filmstills/filmstills-python"
+Changelog = "https://github.com/filmstills/filmstills-python/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = ["pytest>=8", "mypy>=1.11", "ruff>=0.6", "build>=1.2"]
+
+[tool.hatch.version]
+path = "src/filmstills/_version.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "scripts", "openapi.json", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+
+[tool.ruff.format]
+exclude = ["src/filmstills/types.py", "src/filmstills/_async.py"] # generated
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"] # the formatter keeps lines short
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
