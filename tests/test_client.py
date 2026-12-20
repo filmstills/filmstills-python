@@ -7,13 +7,13 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, get_args
 
 import httpx
 import pytest
 
 import filmstills
-from filmstills import AsyncFilmstills, Filmstills
+from filmstills import AsyncFilmstills, Filmstills, types
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC = json.loads((ROOT / "openapi.json").read_text(encoding="utf-8"))
@@ -161,6 +161,29 @@ def test_answers_are_unwrapped(kind: str) -> None:
     assert run(kind, api, "clip", "clp_1") == {"id": "clp_1"}
     assert run(kind, api, "order_clip", SHOT) == {"id": "clp_1"}
     assert run(kind, api, "folders") == [{"id": 12}]
+
+
+@both
+def test_a_line_without_a_clean_shot(kind: str) -> None:
+    frame = {
+        "id": "N0SH0T00000000120000012345", "placeholder": True, "time": 123.45, "timecode": "00:02:03",
+        "episode": None, "width": 480, "height": 200, "aspect": 2.4, "shot": "unknown", "light": "unknown",
+        "colors": None, "faces": 0, "has_preview": False, "url": "https://filmstills.io/films/alien-1979",
+        "thumbnail_url": "https://filmstills.io/no-shot/123.5/125.0", "preview_url": None,
+        "shot_seconds": None, "clip_seconds": None, "film": None,
+    }  # fmt: skip
+    real = {key: value for key, value in frame.items() if key != "placeholder"} | {"id": SHOT, "shot": "wide"}
+    data = [{"text": "In space", "frame": frame}, {"text": "In space", "frame": real}]
+    lines = run(kind, Api(httpx.Response(200, json={"data": data, "next_cursor": None})), "lines", "in space")
+    assert lines["data"] == data
+    assert [line["frame"]["id"] for line in lines["data"] if not line["frame"].get("placeholder")] == [SHOT]
+    assert set(frame) == set(types.Shot.__annotations__)
+
+
+def test_unknown_is_only_in_answers() -> None:
+    for field, alias in (("shot", types.ShotSize), ("light", types.Light)):
+        assert "unknown" in SPEC["components"]["schemas"]["Shot"]["properties"][field]["enum"]
+        assert "unknown" not in get_args(alias)
 
 
 @both

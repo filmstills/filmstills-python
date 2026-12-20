@@ -35,9 +35,12 @@ client.search_by_image(url="https://example.com/reference.jpg")
 
 # By a line of dialogue, with a clip of the whole line
 line = client.lines("you're gonna need a bigger boat")["data"][0]
-clip = client.order_clip(line["frame"]["id"], time=line["time"], end=line["end"])
-clip = client.wait_for_clip(clip["id"])
-client.download(clip["url"], "line.mp4")
+if line["frame"].get("placeholder"):  # no clean shot at that line: nothing to download or cut
+    print("No shot at", line["timecode"])
+else:
+    clip = client.order_clip(line["frame"]["id"], time=line["time"], end=line["end"])
+    clip = client.wait_for_clip(clip["id"])
+    client.download(clip["url"], "line.mp4")
 
 # More like this shot
 client.similar("1RNJ47E65GH2BH8VGS9ZM5H3BV")

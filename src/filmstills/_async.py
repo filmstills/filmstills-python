@@ -116,7 +116,10 @@ class AsyncFilmstills:
     async def lines(
         self, q: str, *, film: str | None = None, limit: int | None = None, cursor: str | None = None
     ) -> types.Lines:
-        """Finds where a line of dialogue is spoken, in English, and the shot on screen. limit is 1-50."""
+        """Finds where a line of dialogue is spoken, in English, and the shot on screen. limit is 1-50.
+
+        No clean shot at that line: its frame has placeholder: True, and the id of that frame opens nothing.
+        """
         query = {"q": q, "film": film, "limit": limit, "cursor": cursor}
         return cast(types.Lines, await self._call("GET", "/lines", query=query))
 

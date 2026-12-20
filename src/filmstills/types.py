@@ -7,7 +7,7 @@ from typing import Literal
 
 from typing_extensions import NotRequired, TypedDict
 
-API_VERSION = "1.7.1"
+API_VERSION = "1.8.0"
 
 ShotSize = Literal["closeup", "medium", "wide"]
 Light = Literal["low_key", "normal", "high_key"]
@@ -50,8 +50,8 @@ class Shot(TypedDict):
     # Without letterbox bars.
     height: int
     aspect: float
-    shot: Literal["closeup", "medium", "wide"] | str
-    light: Literal["low_key", "normal", "high_key"] | str
+    shot: Literal["closeup", "medium", "wide", "unknown"] | str
+    light: Literal["low_key", "normal", "high_key", "unknown"] | str
     # null — not computed yet.
     colors: list[Literal["red", "orange", "yellow", "green", "teal", "blue", "purple", "pink", "brown", "bw"] | str] | None
     # 0–9, where 9 is nine or more.
@@ -69,6 +69,8 @@ class Shot(TypedDict):
     # Filled only in GET /frames/{id}.
     clip_seconds: float | None
     film: ShotFilm | None
+    # Only in GET /lines, always true there: no clean shot at that line, thumbnail_url is a card with the timecode and id opens nothing. Absent on real shots.
+    placeholder: NotRequired[bool]
 
 
 class FoundShot(TypedDict):
