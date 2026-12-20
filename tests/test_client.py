@@ -356,3 +356,60 @@ def test_api_key(monkeypatch: pytest.MonkeyPatch) -> None:
     with Filmstills(transport=httpx.MockTransport(api)) as client:
         client.folders()
     assert api.requests[0].headers["Authorization"] == "Bearer fs_env"
+
+
+def first_request(kind: str, *args: Any, **kwargs: Any) -> httpx.Request:
+    """Makes a client with these arguments and gives the first request it sends."""
+    api = Api()
+    transport = httpx.MockTransport(api)
+    if kind == "sync":
+        with Filmstills(*args, transport=transport, **kwargs) as client:
+            client.folders()
+        return api.requests[0]
+
+    async def go() -> None:
+        async with AsyncFilmstills(*args, transport=transport, **kwargs) as client:
+            await client.folders()
+
+    asyncio.run(go())
+    return api.requests[0]
+
+
+@both
+@pytest.mark.parametrize("key", ["fs_secret\n", "fs_secret\r\n", " \tfs_secret "])
+def test_space_around_the_key_is_removed(kind: str, key: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert first_request(kind, key).headers["Authorization"] == "Bearer fs_secret"
+    monkeypatch.setenv("FILMSTILLS_API_KEY", key)
+    assert first_request(kind).headers["Authorization"] == "Bearer fs_secret"
+
+
+@both
+@pytest.mark.parametrize(
+    "key", ["fs_se\ncret", "fs_se\x1bcret", "fs_se\x7fcret", "fs_se\u0441ret", "fs_se\u200bcret"]
+)
+def test_a_key_that_cannot_be_sent_is_not_shown(kind: str, key: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    def refused(*args: str) -> None:
+        with pytest.raises(filmstills.FilmstillsError, match="characters") as caught:
+            first_request(kind, *args)
+        assert "fs_" not in str(caught.value) + repr(caught.value)
+        assert caught.value.__cause__ is None and caught.value.__context__ is None
+
+    refused(key)
+    monkeypatch.setenv("FILMSTILLS_API_KEY", key)
+    refused()
+
+
+@both
+def test_a_key_of_spaces_is_no_key(kind: str) -> None:
+    with pytest.raises(filmstills.FilmstillsError, match="No API key"):
+        first_request(kind, " \n")
+
+
+@both
+def test_user_agent(kind: str) -> None:
+    client = f"filmstills-py/{filmstills.__version__}"
+    for name, expected in [(None, client), ("", client), ("my-package/1.0", f"my-package/1.0 {client}")]:
+        assert first_request(kind, "fs_test", user_agent=name).headers["User-Agent"] == expected
+    for name in ("my\npackage", "пакет/1.0"):
+        with pytest.raises(ValueError, match="user_agent"):
+            first_request(kind, "fs_test", user_agent=name)

@@ -98,6 +98,16 @@ except filmstills.APIError as error:
 
 All of them are `FilmstillsError`. When the API is busy or the connection breaks, the client tries again, twice by default: `Filmstills(max_retries=0)` turns this off.
 
+## Building a package on it
+
+Name your package in `user_agent`, so that its requests can be told apart:
+
+```python
+client = Filmstills(user_agent="my-package/1.0")  # User-Agent: my-package/1.0 filmstills-py/…
+```
+
+Leave the word "python" out of the name: the site may refuse such requests.
+
 ## Limits
 
 Calls, searches, downloads and clips count against [your plan](https://filmstills.io/pricing). The API takes up to 60 requests a minute and up to 3 searches at a time.

@@ -24,6 +24,9 @@ class AsyncFilmstills:
     api_key defaults to the FILMSTILLS_API_KEY environment variable. Requests refused because the API is busy, and
     broken connections, are repeated up to max_retries times, waiting as long as the API asks but no more than
     max_retry_wait seconds.
+
+    A package built on this client names itself in user_agent, such as "my-package/1.0": it goes before the name of
+    the client in the User-Agent header. Leave the word "python" out of it: the site may refuse such requests.
     """
 
     def __init__(
@@ -34,6 +37,7 @@ class AsyncFilmstills:
         timeout: float = 30.0,
         max_retries: int = 2,
         max_retry_wait: float = 60.0,
+        user_agent: str | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._headers = {"Authorization": f"Bearer {_base.api_key(api_key)}", "Accept": "application/json"}
@@ -41,7 +45,7 @@ class AsyncFilmstills:
         self._max_retries = max_retries
         self._max_retry_wait = max_retry_wait
         self._http = httpx.AsyncClient(
-            timeout=timeout, transport=transport, headers={"User-Agent": _base.USER_AGENT}
+            timeout=timeout, transport=transport, headers={"User-Agent": _base.user_agent(user_agent)}
         )
 
     async def __aenter__(self) -> AsyncFilmstills:

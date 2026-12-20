@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Security: an API key with a line break, common when it is read from a file, was shown in full in the text of `APIConnectionError`, and so could get into logs. Spaces and line breaks around the key are now removed, and a key with characters that cannot be sent is refused when the client is created, with an error that does not show the key. If your logs have the error `Illegal header value`, replace the key.
+- New argument `user_agent`: a package built on this client can name itself, as in `Filmstills(user_agent="my-package/1.0")`.
+
 ## 0.1.1
 
 API 1.8.0: a line with no clean shot now comes back too, with a placeholder instead of a shot. Its `frame` has `placeholder: true`, `shot` and `light` are `unknown`, and its id opens nothing: check it before you download the still or order a clip.

@@ -22,12 +22,26 @@ RETRY_CODES = {"rate_limited", "too_many_at_once", "busy"}
 
 
 def api_key(value: str | None) -> str:
-    key = value or os.environ.get("FILMSTILLS_API_KEY")
+    """The key, fit for a header. httpx puts a header it cannot send in its error: the key must not get there."""
+    key = (value or os.environ.get("FILMSTILLS_API_KEY") or "").strip()
     if not key:
         raise FilmstillsError(
             "No API key: pass api_key or set FILMSTILLS_API_KEY. Get a key at https://filmstills.io/account/api"
         )
+    if not (key.isascii() and key.isprintable()):
+        raise FilmstillsError(
+            "The API key has characters that no key has, such as a line break inside it or a letter that is not "
+            "Latin. Check api_key or FILMSTILLS_API_KEY."
+        )
     return key
+
+
+def user_agent(product: str | None) -> str:
+    """The User-Agent: the name of the package built on the client, if it gave one, then the client itself."""
+    product = (product or "").strip()
+    if not (product.isascii() and product.isprintable()):
+        raise ValueError("user_agent must be plain ASCII text in one line, such as my-package/1.0")
+    return f"{product} {USER_AGENT}".lstrip()
 
 
 def segment(value: str | int) -> str:
