@@ -2,10 +2,17 @@
   "openapi": "3.1.0",
   "info": {
     "title": "filmstills API",
-    "version": "1.7.0",
+    "version": "1.7.1",
     "description": "Search reference shots from films by meaning, by image and by a line of dialogue. The same tools are available as an MCP server at https://filmstills.io/mcp.",
     "x-versioning": "Version 1 only grows: new endpoints, optional parameters, response fields, error codes and enum values can appear at any time, so ignore what you do not know. Anything that would break existing code goes to /api/v2.",
     "x-changelog": [
+      {
+        "version": "1.7.1",
+        "date": "2026-12-20",
+        "changes": [
+          "Docs: the numbers of each plan are on the pricing page only, no longer in the descriptions here."
+        ]
+      },
       {
         "version": "1.7.0",
         "date": "2026-12-20",
@@ -109,7 +116,7 @@
           "Search"
         ],
         "summary": "Search by text",
-        "description": "Finds shots that match a description, written in English (queries are not translated). A new query can take up to 5 s, a repeated one is fast. A new search also counts against your plan: 15 text searches a week on Free, no such limit on Pro; the next pages and the same search again that day do not.",
+        "description": "Finds shots that match a description, written in English (queries are not translated). A new query can take up to 5 s, a repeated one is fast. A new search also counts against the search limit of your plan, if it has one (https://filmstills.io/pricing); the next pages and the same search again that day do not.",
         "parameters": [
           {
             "name": "q",
@@ -445,7 +452,7 @@
           "Search"
         ],
         "summary": "Search by image",
-        "description": "Finds shots that look like an image: send a file (multipart/form-data, field image) or a public link (url, in a form or JSON). JPEG, PNG or WebP up to 5 MB. Filters work as in text search. No pagination: up to 120 results. A link to a filmstills.io shot (its thumbnail_url or page url) returns shots like that one, as GET /frames/{id}/similar (up to 60, without the shot itself), and the response has similar_to with its id. A new search also counts against your plan: 3 searches by image or dialogue a week on Free, no such limit on Pro; the next pages and the same search again that day do not.",
+        "description": "Finds shots that look like an image: send a file (multipart/form-data, field image) or a public link (url, in a form or JSON). JPEG, PNG or WebP up to 5 MB. Filters work as in text search. No pagination: up to 120 results. A link to a filmstills.io shot (its thumbnail_url or page url) returns shots like that one, as GET /frames/{id}/similar (up to 60, without the shot itself), and the response has similar_to with its id. A new search also counts against the search limit of your plan, if it has one (https://filmstills.io/pricing); the next pages and the same search again that day do not.",
         "requestBody": {
           "required": true,
           "content": {
@@ -811,7 +818,7 @@
           "Search"
         ],
         "summary": "Search by a line of dialogue",
-        "description": "Finds where a line is spoken, in English lines transcribed from each film's audio, and the shot on screen at that moment. When the exact phrase is not found, lines with most of its words come back. Lines without a good shot nearby are left out, so frame is always a shot; a page can hold fewer than limit lines. A new search also counts against your plan: 3 searches by image or dialogue a week on Free, no such limit on Pro; the next pages and the same search again that day do not.",
+        "description": "Finds where a line is spoken, in English lines transcribed from each film's audio, and the shot on screen at that moment. When the exact phrase is not found, lines with most of its words come back. Lines without a good shot nearby are left out, so frame is always a shot; a page can hold fewer than limit lines. A new search also counts against the search limit of your plan, if it has one (https://filmstills.io/pricing); the next pages and the same search again that day do not.",
         "parameters": [
           {
             "name": "q",
@@ -1560,7 +1567,7 @@
           "Shots"
         ],
         "summary": "Image link",
-        "description": "A link to the image without letterbox bars, WebP. The 480 px link is the same as thumbnail_url: it works for 30 to 31 days and is not a download. 960, 1280 and 1920 px links live 1 hour; each counts as a download in your plan (30 a week on Free, 200 a week on Pro). A width above 1920 px gives 1920 px, on every plan; see width in the answer.",
+        "description": "A link to the image without letterbox bars, WebP. The 480 px link is the same as thumbnail_url: it works for 30 to 31 days and is not a download. 960, 1280 and 1920 px links live 1 hour; each counts as a download in your plan (https://filmstills.io/pricing). A width above 1920 px gives 1920 px, on every plan; see width in the answer.",
         "parameters": [
           {
             "name": "id",
@@ -1731,7 +1738,7 @@
           "Clips"
         ],
         "summary": "Order a clip",
-        "description": "A clip of the whole shot, from cut to cut, with sound in mp4 and webm (gif has no sound); a shot longer than 15 s gives 15 s around the frame. For a shot from GET /lines, pass the line's time and end: the clip covers the whole line with 0.5 s around it: at least 6 s (a short line in the middle), up to 8 s. Only shots with has_preview: true have clips (otherwise 422 clip_unavailable). Answers 202 with status queued or running; poll GET /clips/{id} every 2–3 s, usually ready in 10–60 s, give up after 3 minutes. A ready clip (200, status done) has a signed download link that lives 1 hour. Ordering the same shot and format again gives the same clip. Clips: 30 a week on Free, 50 a day on Pro; a clip counts once a day, when its link is given.",
+        "description": "A clip of the whole shot, from cut to cut, with sound in mp4 and webm (gif has no sound); a shot longer than 15 s gives 15 s around the frame. For a shot from GET /lines, pass the line's time and end: the clip covers the whole line with 0.5 s around it: at least 6 s (a short line in the middle), up to 8 s. Only shots with has_preview: true have clips (otherwise 422 clip_unavailable). Answers 202 with status queued or running; poll GET /clips/{id} every 2–3 s, usually ready in 10–60 s, give up after 3 minutes. A ready clip (200, status done) has a signed download link that lives 1 hour. Ordering the same shot and format again gives the same clip. Clips count against your plan (https://filmstills.io/pricing): a clip counts once a day, when its link is given.",
         "parameters": [
           {
             "name": "id",

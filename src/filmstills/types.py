@@ -7,7 +7,7 @@ from typing import Literal
 
 from typing_extensions import NotRequired, TypedDict
 
-API_VERSION = "1.7.0"
+API_VERSION = "1.7.1"
 
 ShotSize = Literal["closeup", "medium", "wide"]
 Light = Literal["low_key", "normal", "high_key"]
