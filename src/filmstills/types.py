@@ -7,7 +7,7 @@ from typing import Literal
 
 from typing_extensions import NotRequired, TypedDict
 
-API_VERSION = "1.8.0"
+API_VERSION = "1.8.2"
 
 ShotSize = Literal["closeup", "medium", "wide"]
 Light = Literal["low_key", "normal", "high_key"]
@@ -60,7 +60,7 @@ class Shot(TypedDict):
     has_preview: bool
     # Shot page on filmstills.io.
     url: str
-    # 480 px WebP. Signed, works for 30 to 31 days: keep the id and ask again, not the link.
+    # 480 px WebP. Signed, works for 30 to 31 days in a browser and for at least 24 hours in scripts and on servers: keep the id and ask again, not the link.
     thumbnail_url: str
     # Silent mp4. Signed like thumbnail_url; null without video.
     preview_url: str | None
@@ -97,7 +97,7 @@ class FoundShot(TypedDict):
     has_preview: bool
     # Shot page on filmstills.io.
     url: str
-    # 480 px WebP. Signed, works for 30 to 31 days: keep the id and ask again, not the link.
+    # 480 px WebP. Signed, works for 30 to 31 days in a browser and for at least 24 hours in scripts and on servers: keep the id and ask again, not the link.
     thumbnail_url: str
     # Silent mp4. Signed like thumbnail_url; null without video.
     preview_url: str | None
@@ -135,7 +135,7 @@ class ShotDetails(TypedDict):
     has_preview: bool
     # Shot page on filmstills.io.
     url: str
-    # 480 px WebP. Signed, works for 30 to 31 days: keep the id and ask again, not the link.
+    # 480 px WebP. Signed, works for 30 to 31 days in a browser and for at least 24 hours in scripts and on servers: keep the id and ask again, not the link.
     thumbnail_url: str
     # Silent mp4. Signed like thumbnail_url; null without video.
     preview_url: str | None
@@ -191,7 +191,7 @@ class ImageLink(TypedDict):
     height: int
     format: Literal["webp"] | str
     url: str
-    # null for 480 px: that link works for 30 to 31 days.
+    # null for 480 px: that link works like thumbnail_url.
     expires_at: str | None
 
 
