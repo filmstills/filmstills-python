@@ -49,6 +49,14 @@ client.similar("1RNJ47E65GH2BH8VGS9ZM5H3BV")
 client.film("blade-runner-2049-2017")["palette"]
 client.film_frames("blade-runner-2049-2017")
 
+# Who is in the shot: a box for each face, the actor and the character
+for face in client.frame("1RNJ47E65GH2BH8VGS9ZM5H3BV", names=True).get("people") or []:
+    print(face["box"], (face.get("person") or {}).get("name"), face.get("character"))
+
+# Only shots with an actor (Pro ×10)
+client.search("close-up, neon light", actor="ryan-gosling")
+client.film_frames("blade-runner-2049-2017", actor="ryan-gosling")
+
 # Every page, one by one (each page is one call of your plan)
 for shot in client.paginate(client.search, "empty diner", max_items=100):
     print(shot["url"])

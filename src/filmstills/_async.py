@@ -74,16 +74,18 @@ class AsyncFilmstills:
         kind: types.Kind | None = None,
         decade: types.Decade | None = None,
         film: str | None = None,
+        actor: str | None = None,
         limit: int | None = None,
         cursor: str | None = None,
     ) -> types.SearchResults:
         """Finds shots by a description in English of what one frame shows.
 
         color is one color or two ("teal,orange" or ["teal", "orange"]), film is a film slug, limit is 1-60.
+        actor is a name or a slug: only shots with this actor (Pro x10 only).
         """
         query = {
             "q": q, "shot": shot, "light": light, "color": _base.join(color), "faces": faces, "aspect": aspect,
-            "kind": kind, "decade": decade, "film": film, "limit": limit, "cursor": cursor,
+            "kind": kind, "decade": decade, "film": film, "actor": actor, "limit": limit, "cursor": cursor,
         }  # fmt: skip
         return cast(types.SearchResults, await self._call("GET", "/search", query=query))
 
@@ -151,9 +153,16 @@ class AsyncFilmstills:
 
     # Shots and clips
 
-    async def frame(self, frame_id: str) -> types.ShotDetails:
-        """One shot with its film and its neighbours. Lists already carry each shot: do not fetch them one by one."""
-        return cast(types.ShotDetails, await self._call("GET", f"/frames/{_base.segment(frame_id)}"))
+    async def frame(
+        self, frame_id: str, *, faces: bool | None = None, names: bool | None = None
+    ) -> types.ShotDetails:
+        """One shot with its film and its neighbours. Lists already carry each shot: do not fetch them one by one.
+
+        faces=True adds people: where each face is. names=True also adds the actor and the character of each face;
+        names have a daily limit, and people_note says when it is used up.
+        """
+        query = {"faces": faces, "names": names}
+        return cast(types.ShotDetails, await self._call("GET", f"/frames/{_base.segment(frame_id)}", query=query))
 
     async def image(self, frame_id: str, *, width: int | None = None) -> types.ImageLink:
         """A link to the image: 480, 960 (default), 1280 or 1920 px wide. Above 480 px it counts as a download."""
@@ -242,11 +251,21 @@ class AsyncFilmstills:
         return cast(types.Film, await self._call("GET", f"/films/{_base.segment(slug)}"))
 
     async def film_frames(
-        self, slug: str, *, limit: int | None = None, cursor: str | None = None
+        self,
+        slug: str,
+        *,
+        actor: str | None = None,
+        limit: int | None = None,
+        cursor: str | None = None,
     ) -> types.FilmShots:
-        """The best shots of a film. limit is 1-100."""
+        """The best shots of a film. limit is 1-100.
+
+        actor is a name or a slug: all shots of this actor in the film, in story order (Pro x10 only).
+        """
         path = f"/films/{_base.segment(slug)}/frames"
-        return cast(types.FilmShots, await self._call("GET", path, query={"limit": limit, "cursor": cursor}))
+        return cast(
+            types.FilmShots, await self._call("GET", path, query={"actor": actor, "limit": limit, "cursor": cursor})
+        )
 
     # Saved shots and folders
 

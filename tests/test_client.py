@@ -25,11 +25,11 @@ FILTERS = {
 
 # operationId -> how to call it with every argument it has.
 CALLS: dict[str, tuple[str, tuple[Any, ...], dict[str, Any]]] = {
-    "search": ("search", ("neon rain",), {**FILTERS, "cursor": "c"}),
+    "search": ("search", ("neon rain",), {**FILTERS, "actor": "sigourney-weaver", "cursor": "c"}),
     "searchByImage": ("search_by_image", (), {"url": "https://example.com/a.jpg", **FILTERS}),
     "lines": ("lines", ("you are special",), {"film": "alien-1979", "limit": 5, "cursor": "c"}),
     "similar": ("similar", (SHOT,), FILTERS),
-    "frame": ("frame", (SHOT,), {}),
+    "frame": ("frame", (SHOT,), {"faces": True, "names": True}),
     "image": ("image", (SHOT,), {"width": 1280}),
     "orderClip": ("order_clip", (SHOT,), {"format": "gif", "time": 1.5, "end": 3.0}),
     "clip": ("clip", ("clp_1",), {}),
@@ -39,7 +39,7 @@ CALLS: dict[str, tuple[str, tuple[Any, ...], dict[str, Any]]] = {
         {"letter": "#", "decade": 1980, "kind": "film", "sort": "year", "limit": 5, "cursor": "c"},
     ),
     "film": ("film", ("alien-1979",), {}),
-    "filmFrames": ("film_frames", ("alien-1979",), {"limit": 5, "cursor": "c"}),
+    "filmFrames": ("film_frames", ("alien-1979",), {"actor": "sigourney-weaver", "limit": 5, "cursor": "c"}),
     "saved": ("saved", (), {"folder": 12, "limit": 5, "cursor": "c"}),
     "save": ("save", (SHOT,), {"folders": [12]}),
     "unsave": ("unsave", (SHOT,), {}),

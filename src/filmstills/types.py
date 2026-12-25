@@ -7,7 +7,7 @@ from typing import Literal
 
 from typing_extensions import NotRequired, TypedDict
 
-API_VERSION = "1.8.2"
+API_VERSION = "1.9.0"
 
 ShotSize = Literal["closeup", "medium", "wide"]
 Light = Literal["low_key", "normal", "high_key"]
@@ -145,6 +145,30 @@ class ShotDetails(TypedDict):
     clip_seconds: float | None
     film: ShotFilm | None
     neighbors: ShotDetailsNeighbors
+    # Only with faces=1 or names=1; null — faces of this shot are not counted yet.
+    people: NotRequired[list[Face] | None]
+    people_note: NotRequired[str]
+
+
+class FaceBox(TypedDict):
+    x: float
+    y: float
+    w: float
+    h: float
+
+
+class FacePerson(TypedDict):
+    name: str
+    url: str
+
+
+class Face(TypedDict):
+    face: str
+    box: FaceBox
+    named: bool
+    # Only with names=1.
+    person: NotRequired[FacePerson | None]
+    character: NotRequired[str | None]
 
 
 class SearchResultsQuery(TypedDict):
@@ -152,11 +176,23 @@ class SearchResultsQuery(TypedDict):
     lang: str | None
 
 
+class SearchResultsActor(TypedDict):
+    """Only with actor: who was found."""
+
+    name: str
+    slug: str
+    url: str
+
+
 class SearchResults(TypedDict):
     data: list[FoundShot]
     # Send it as cursor for the next page; null — no more.
     next_cursor: str | None
     query: SearchResultsQuery
+    # Only with actor: who was found.
+    actor: NotRequired[SearchResultsActor]
+    # Only with actor: why some shots, or all, are missing.
+    actor_note: NotRequired[str]
 
 
 class ImageSearchResults(TypedDict):
@@ -279,11 +315,25 @@ class Film(TypedDict):
     poster_url: str | None
 
 
+class FilmShotsActor(TypedDict):
+    """Only with actor: who was found."""
+
+    name: str
+    slug: str
+    url: str
+
+
 class FilmShots(TypedDict):
     film: FilmOfShots
     data: list[Shot]
     # Send it as cursor for the next page; null — no more.
     next_cursor: str | None
+    # Only with actor: who was found.
+    actor: NotRequired[FilmShotsActor]
+    # Only with actor: why some shots, or all, are missing.
+    actor_note: NotRequired[str]
+    # Only with actor: how many shots in all.
+    total: NotRequired[int | None]
 
 
 class FilmOfShots(TypedDict):
